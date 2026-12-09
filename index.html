@@ -969,6 +969,7 @@ function finish(value, revealed) {
   state.stats[state.topic] = { ok: s.ok + (credit ? 1 : 0), done: s.done + 1 };
   state.streak = credit ? state.streak + 1 : 0;
   save(); renderTopics(); renderTally();
+  if (window.Gamify) Gamify.report({ task: cur.topic, correct: !!credit });
   renderSolve(); renderData(); drawFig(); renderRule();
   $('bHint').hidden = true; $('bReveal').hidden = true; $('bUndo').hidden = true; $('bNext').hidden = false;
   const tv = valOf(cur, cur.target), d = isSide(cur.target) ? 2 : 1;
@@ -1037,6 +1038,7 @@ function hint() {
 function newTask() {
   cur = makeTask(state.topic, state.level, prevKey);
   prevKey = cur.key;
+  if (window.Gamify) Gamify.newTask();
   st = { phase: 'thm', known: Object.assign({}, cur.given), third: null, thm: { kind: null, slots: [], active: 0 },
     E: null, rows: [], hist: [], errors: 0, rejects: 0, hintShown: false, hintLevel: 0, finished: false, found: null, selOp: null, opList: [] };
   const t = TOPICS.find(x => x.id === cur.topic);
@@ -1098,4 +1100,6 @@ $('bReset').addEventListener('click', () => {
 
 load(); renderTopics(); renderLevels(); renderTally(); newTask();
 </script>
+<script src="https://webfelgen.hu/static/gamify.js"></script>
+<script>if (window.Gamify) Gamify.init({ topic: 'trigmag' });</script>
 </body></html>
